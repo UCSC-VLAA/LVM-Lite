@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video continuation · LVM-Lite</title>
+<link rel="icon" href="data:,">
+<style nonce="__NONCE__">
+:root {
+  color-scheme: light;
+  --paper:#f7f7f3; --ink:#181b1f; --muted:#5b626d; --line:#d8dadd;
+  --blue:#2249dc; --ice:#e8edff; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,summary {font:inherit; color:inherit}
+button,summary,a {cursor:pointer}
+button,a {text-decoration:none; font-weight:600}
+button {background:transparent; border:0; padding:0}
+:focus-visible {outline:3px solid #f59344; outline-offset:3px}
+button:disabled,fieldset:disabled {cursor:default; opacity:.65}
+button:hover:enabled,a:hover {filter:brightness(.8)}
+header,main {width:min(1100px,92%); margin:auto}
+header,.row,.panel-head,.controls,footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {height:76px; border-bottom:1px solid var(--line)}
+.brand {font-size:21px; font-weight:730; letter-spacing:-.9px}
+.row {justify-content:flex-start}
+.badge,.tag {font:12px var(--mono); letter-spacing:.04em}
+.badge {padding:7px 10px; border:1px solid var(--line); border-radius:6px}
+.dot {width:8px; height:8px; display:inline-block; border-radius:50%; background:#18854e; margin-right:6px}
+h1 {font-size:clamp(34px,4vw,52px); line-height:1.1; letter-spacing:-.05em; margin:34px 0 10px; font-weight:600}
+p {margin:0; color:var(--muted)}
+.intro {font-size:16px; margin-bottom:25px}
+fieldset {border:0; min-width:0; padding:0; margin:0}
+.panels {display:grid; grid-template-columns:1fr 1fr; gap:20px}
+.panel {min-width:0; border:1px solid var(--line); border-radius:18px; padding:18px; background:white}
+.panel-head {height:26px; margin-bottom:14px}
+h2 {font-size:17px; line-height:1.3; margin:0; font-weight:630; letter-spacing:-.4px}
+.link {color:var(--blue); font-size:14px}
+.stage {width:100%; height:clamp(210px,29vh,320px); border-radius:11px; display:flex; justify-content:center; align-items:center; overflow:hidden; background:#14171c}
+#drop {flex-direction:column; gap:9px; border:1px dashed #a7abb3; background:#fafbf9; font-weight:400}
+#drop:hover,#drop.over {border-color:var(--blue); background:var(--ice); filter:none}
+#drop strong {font-size:16px}
+#drop small,.note {font-size:13px; color:var(--muted)}
+.icon {display:grid; place-items:center; width:48px; height:48px; border:1px solid #dae1ff; background:var(--ice); border-radius:15px; margin-bottom:6px}
+#film {overflow-x:auto; justify-content:center; padding:8px; gap:6px}
+figure {flex:1; position:relative; min-width:0; margin:0}
+figure img {display:block; width:100%; max-height:210px; object-fit:contain; border-radius:5px}
+figcaption {font:11px var(--mono); margin-top:9px; text-align:center; color:#d5d9e1}
+video {width:100%; height:100%; object-fit:contain; display:block; background:#111419}
+#waiting {flex-direction:column; color:#aeb7c6; gap:16px; font-size:14px;
+  background-color:#171b22; background-image:radial-gradient(#2c333f .8px,transparent .8px); background-size:15px 15px}
+#transport {display:flex; align-items:center}
+#transport i {width:44px; height:54px; border:1px solid #627182; border-radius:7px; background:#232c39; transform:skewY(-8deg) translateY(3px)}
+#transport i+i {margin-left:-26px; transform:skewY(-8deg) translateY(1px); background:#344256; border-color:#8998ad}
+#transport i:last-child {display:grid; place-items:center; background:#dce5fb; color:#2848b8; border-color:#e2e8fe; transform:skewY(-8deg) translateY(-2px)}
+#progress {width:min(280px,80%); height:7px; accent-color:#7d96ff}
+.panel-foot {margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px}
+#downloads {flex-shrink:0}
+#name {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.example {display:flex; align-items:center; gap:9px; flex-shrink:0}
+#sample {border-radius:6px; width:34px; height:32px; object-fit:cover}
+.controls {margin:23px 0 15px; flex-wrap:wrap; gap:18px 26px}
+.length {flex:1; min-width:220px}
+.length .row {justify-content:space-between}
+output {color:var(--blue); font:600 14px var(--mono)}
+input[type=range] {margin:10px 0 0; width:100%; accent-color:var(--blue); cursor:pointer; display:block}
+.timeline {flex:1; min-width:230px}
+#cells {display:flex; gap:4px; margin-bottom:9px}
+#cells i {flex:1; border-radius:3px; height:16px; background:#e4e5e2}
+#cells .source {background:#6f7784}
+#cells .future {background:var(--blue)}
+#action {display:flex; align-items:center; justify-content:center; gap:22px; min-height:52px; padding:0 24px; font-size:16px; color:white; background:var(--blue); border-radius:11px}
+#action:disabled {background:#dbe0f1; color:#646c86; opacity:1}
+label {font-size:14px; font-weight:580; display:block}
+summary {font-weight:540; display:list-item; padding:13px 0}
+details {border-top:1px solid var(--line); margin-top:21px}
+.fields {display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+.fields label {flex:1; min-width:94px; font-size:13px}
+input[type=number] {margin-top:5px; width:100%; border-radius:7px; border:1px solid var(--line); background:white; padding:8px; display:block; font:15px var(--mono)}
+#clipOptions {margin:14px 0 0}
+#clipOptions label {min-width:76px}
+#message {padding:12px 15px; color:#8b241d; background:#fce9e5; border-radius:9px; margin-top:12px}
+footer {padding:18px 0 26px; border-top:1px solid var(--line); margin-top:4px; flex-wrap:wrap}
+@media(max-width:740px) {
+  .panels {grid-template-columns:1fr; gap:14px}
+  .panel {padding:14px}
+  .stage {height:210px}
+  header {height:62px}
+  h1 {margin:24px 0 10px}
+  .intro {font-size:15px; margin-bottom:20px}
+  .badge,.tag {font-size:11px}
+  #action,.timeline,.length {width:100%}
+  .brand {font-size:18px}
+  .row {gap:8px}
+  .controls {margin-top:20px}
+  .local {font-size:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg width="31" height="28" viewBox="0 0 31 28" fill="#2249dc" aria-hidden="true">
+      <path d="M0 4h7v20H0zM11 1h7v26h-7zM22 4h7v20h-7z"/>
+    </svg>
+    LVM-Lite
+  </div>
+  <div class="row">
+    <span class="local note"><span class="dot"></span>Local session</span>
+    <span class="badge">__MODEL__ · __DEVICE__</span>
+  </div>
+</header>
+<main>
+  <h1>Continue a clip</h1>
+  <p class="intro">Start with a short video or up to five stills. Predict what comes next, frame by frame.</p>
+  <form id="editor">
+  <fieldset id="inputs">
+    <div class="panels">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Prompt</h2>
+          <button type="button" id="clear" class="link" hidden>Clear</button>
+        </div>
+        <input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.avi,.mov,.webm,.mkv" hidden>
+        <button type="button" class="stage" id="drop">
+          <span class="icon">
+            <svg width="24" height="24" fill="none" stroke="#2249dc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+            </svg>
+          </span>
+          <strong>Drop media or choose files</strong>
+          <small>One video or 1–5 images · 64 MiB max</small>
+        </button>
+        <div class="stage" id="film" hidden></div>
+        <div class="stage" id="clip" hidden><video muted controls playsinline id="source"></video></div>
+        <div class="fields" id="clipOptions" hidden>
+          <label>Prompt frames<input id="count" type="number" value="5" min="1" max="5" required></label>
+          <label>Start frame<input id="start" type="number" value="0" min="0" max="1000000" required></label>
+          <label>Stride<input id="stride" type="number" value="1" min="1" max="100" required></label>
+        </div>
+        <div class="panel-foot">
+          <p class="note" id="name">No files selected</p>
+          <button type="button" class="link example" id="example">
+            <canvas id="sample" width="128" height="128"></canvas>Try example
+          </button>
+          <button type="button" class="link" id="change" hidden>Replace</button>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Continuation</h2>
+          <span id="status" class="note" role="status">Ready</span>
+        </div>
+        <div class="stage" id="waiting">
+          <div id="transport" aria-hidden="true"><i></i><i></i><i>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2v14l11-7z"/></svg>
+          </i></div>
+          <span id="hint">Your result will appear here</span>
+          <progress id="progress" aria-label="Generation progress" hidden></progress>
+        </div>
+        <div class="stage" id="player" hidden><video id="result" controls loop muted playsinline></video></div>
+        <div class="panel-foot">
+          <span class="note" id="outputInfo">MP4 · 256 × 256</span>
+          <div class="row" id="downloads" hidden>
+            <a class="link" id="report" download="lvm-lite.json" title="Save run settings and model hashes">JSON ↓</a>
+            <a class="link" id="download" download="lvm-lite.mp4">MP4 ↓</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="controls">
+      <div class="length">
+        <div class="row"><label for="frames">New frames</label><output id="value" for="frames">1</output></div>
+        <input id="frames" type="range" min="1" max="11" value="1">
+      </div>
+      <div class="timeline"><div id="cells" aria-hidden="true"></div><p class="note" id="summary"></p></div>
+      <button id="action" type="submit" disabled><span id="submitLabel">Generate</span>
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <p id="message" role="alert" hidden></p>
+    <details>
+      <summary>Sampling &amp; playback</summary>
+      <div class="fields">
+        <label>Seed<input id="seed" type="number" min="0" max="2147483647" value="42" required></label>
+        <label>Top-k<input id="top_k" type="number" min="0" max="8192" value="100" required></label>
+        <label>Temperature<input id="temperature" type="number" min=".05" max="3" step=".01" value="1" required></label>
+        <label>Playback FPS<input id="fps" type="number" min="1" max="60" value="6" required></label>
+      </div>
+      <p class="note">Higher temperatures add variety. Top-k of 0 keeps the full vocabulary. FPS only changes playback speed.</p>
+    </details>
+  </fieldset>
+  </form>
+  <footer class="note"><span>Media stays on this computer.</span><span>Start with one new frame on CPU. The first run loads the model.</span></footer>
+</main>
+<script nonce="__NONCE__">
+"use strict";
+const byId = id => document.getElementById(id);
+const auth = {"X-LVM-Token":"__TOKEN__"};
+const number = id => byId(id).valueAsNumber;
+let selected = [], urls = [], isVideo = false, resultURL = null, reportURL = null, running = false;
+function notice(message = "") {
+  byId("message").textContent = message;
+  byId("message").hidden = !message;
+}
+function promptCount() {
+  return isVideo ? number("count") : selected.length;
+}
+function update() {
+  const prompt = promptCount() || 0, next = number("frames");
+  byId("value").textContent = next;
+  byId("action").disabled = !selected.length || running;
+  byId("summary").textContent = prompt ? prompt + " prompt + " + next + " new · " + (prompt + next) + " frames" :
+    "Choose a prompt to plan your clip";
+  byId("cells").replaceChildren();
+  for (let i=0; i<16; i++) {
+    const cell = document.createElement("i");
+    cell.className = i < prompt ? "source" : prompt && i < prompt+next ? "future" : "";
+    byId("cells").append(cell);
+  }
+}
+function resetOutput() {
+  if (resultURL) URL.revokeObjectURL(resultURL);
+  if (reportURL) URL.revokeObjectURL(reportURL);
+  resultURL = reportURL = null;
+  byId("result").removeAttribute("src");
+  byId("player").hidden = byId("downloads").hidden = true;
+  byId("waiting").hidden = false;
+  byId("outputInfo").textContent = "MP4 · 256 × 256";
+  byId("status").textContent = "Ready";
+  byId("hint").textContent = "Your result will appear here";
+}
+function select(files) {
+  if (running) return;
+  notice();
+  if (files.length > 5 || files.reduce((sum, file) => sum + file.size, 0) > 64 * 1024 * 1024)
+    return notice("Choose one video or up to five images, totaling at most 64 MiB.");
+  const video = files.length === 1 && /\.(mp4|avi|mov|webm|mkv)$/i.test(files[0].name);
+  if (!video && files.some(file => !/\.(png|jpe?g|webp)$/i.test(file.name)))
+    return notice("Select JPEG, PNG or WebP images, or a single MP4, AVI, MOV, WebM or MKV video.");
+  resetOutput();
+  selected = files;
+  isVideo = video;
+  urls.forEach(url => URL.revokeObjectURL(url));
+  urls = files.map(file => URL.createObjectURL(file));
+  const empty = files.length === 0;
+  byId("clear").hidden = byId("change").hidden = empty;
+  byId("example").hidden = byId("drop").hidden = !empty;
+  byId("film").hidden = empty || video;
+  byId("clip").hidden = byId("clipOptions").hidden = !video;
+  byId("clipOptions").querySelectorAll("input").forEach(field => field.disabled = !video);
+  byId("film").replaceChildren();
+  byId("source").removeAttribute("src");
+  if (video) {
+    byId("source").src = urls[0];
+    byId("name").textContent = files[0].name;
+  } else {
+    byId("name").textContent = empty ? "No files selected" : files.length + " still" + (files.length>1 ? "s · left to right" : "");
+    files.forEach((file, index) => {
+      const figure = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      const image = new Image();
+      image.src = urls[index];
+      image.alt = file.name;
+      caption.textContent = String(index+1).padStart(2, "0");
+      figure.append(image, caption);
+      byId("film").append(figure);
+    });
+  }
+  update();
+}
+byId("source").onerror = () => {
+  if (isVideo) notice("Preview unavailable in this browser. You can still try generating with this file.");
+};
+byId("files").onchange = event => {
+  if (event.target.files.length) select(Array.from(event.target.files));
+  event.target.value = "";
+};
+byId("drop").onclick = byId("change").onclick = () => byId("files").click();
+byId("clear").onclick = () => select([]);
+byId("drop").ondragover = e => { e.preventDefault(); byId("drop").classList.add("over"); };
+byId("drop").ondragleave = () => byId("drop").classList.remove("over");
+byId("drop").ondrop = e => {
+  e.preventDefault();
+  byId("drop").classList.remove("over");
+  select(Array.from(e.dataTransfer.files));
+};
+byId("editor").oninput = update;
+
+// A five-frame still-life prompt drawn locally. No example media is fetched.
+function drawExample(canvas, frame) {
+  const c = canvas.getContext("2d");
+  const s = canvas.width / 256;
+  c.setTransform(s, 0, 0, s, 0, 0);
+  const wall = c.createLinearGradient(0, 0, 240, 176);
+  wall.addColorStop(0, "#9ccdc6");
+  wall.addColorStop(1, "#397981");
+  c.fillStyle = wall;
+  c.fillRect(0, 0, 256, 256);
+  c.fillStyle = "#efdbc2";
+  c.fillRect(0, 170, 256, 86);
+  c.fillStyle = "#d6baa1";
+  c.beginPath();
+  c.moveTo(80, 170); c.lineTo(256, 170); c.lineTo(256, 256); c.lineTo(218, 256); c.fill();
+  const x = 52 + frame*21, y = 158 - 34*frame + 5*frame*frame;
+  c.fillStyle = "#704c3655";
+  c.beginPath(); c.ellipse(x+24, 204, 39, 8, 0, 0, Math.PI*2); c.fill();
+  const sphere = c.createRadialGradient(x-13, y-12, 3, x-10, y-12, 49);
+  sphere.addColorStop(0, "#ffc367");
+  sphere.addColorStop(.5, "#ff6b30");
+  sphere.addColorStop(1, "#a82912");
+  c.fillStyle = sphere;
+  c.beginPath(); c.arc(x, y, 34, 0, Math.PI*2); c.fill();
+}
+drawExample(byId("sample"), 3);
+byId("example").onclick = async () => {
+  const images = [];
+  for (let i=0; i<5; i++) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    drawExample(canvas, i);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    images.push(new File([blob], "ball-" + i + ".png", {type: "image/png"}));
+  }
+  select(images);
+};
+
+const labels = {reading:"Checking media", loading:"Loading model", generating:"Generating frames", encoding:"Preparing MP4"};
+async function poll(startTime) {
+  try {
+    const response = await fetch("/status", {headers:auth});
+    if (!response.ok) return;
+    const state = await response.json();
+    if (running !== startTime || state.stage === "idle") return;
+    byId("status").textContent = Math.floor((performance.now()-startTime)/1000) + " s elapsed";
+    if (state.stage === "sampling" && state.total > 0) {
+      byId("progress").max = state.total;
+      byId("progress").value = state.done;
+      byId("hint").textContent = state.done === state.total ? "Decoding frames" :
+        "Sampling · " + state.done + " / " + state.total + " tokens";
+    } else {
+      byId("progress").removeAttribute("value");
+      byId("hint").textContent = labels[state.stage] || "Working";
+    }
+  } catch { /* The generation request owns error reporting. */ }
+}
+byId("editor").onsubmit = async event => {
+  event.preventDefault();
+  if (running || !selected.length) return;
+  notice();
+  resetOutput();
+  const settings = {
+    sizes:selected.map(file => file.size), prompt_frames:promptCount(), new_frames:number("frames"),
+    start:isVideo ? number("start") : 0, stride:isVideo ? number("stride") : 1,
+    seed:number("seed"), top_k:number("top_k"), temperature:number("temperature"), fps:number("fps")
+  };
+  const startTime = performance.now();
+  running = startTime;
+  byId("inputs").disabled = true;
+  byId("transport").hidden = true;
+  byId("progress").hidden = false;
+  byId("progress").removeAttribute("value");
+  byId("hint").textContent = "Reading prompt";
+  byId("status").textContent = "Starting";
+  byId("submitLabel").textContent = "Generating…";
+  const watch = setInterval(() => poll(startTime), 750);
+  try {
+    const response = await fetch("/generate", {
+      method:"POST", body:new Blob(selected),
+      headers:{...auth, "X-LVM-Settings": JSON.stringify(settings)}
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || "Generation failed. Check the local server.");
+    }
+    const record = JSON.parse(response.headers.get("X-LVM-Run"));
+    reportURL = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)], {type:"application/json"}));
+    byId("report").href = reportURL;
+    byId("report").download = "lvm-lite-" + settings.seed + ".json";
+    resultURL = URL.createObjectURL(await response.blob());
+    byId("waiting").hidden = true;
+    byId("player").hidden = byId("downloads").hidden = false;
+    byId("result").src = byId("download").href = resultURL;
+    byId("download").download = "lvm-lite-" + settings.seed + ".mp4";
+    byId("status").textContent = "Done · " + ((performance.now()-startTime)/1000).toFixed(1) + " s";
+    byId("outputInfo").textContent = "MP4 · " + settings.fps + " fps · Seed " + settings.seed;
+    byId("result").play().catch(() => {});
+  } catch (error) {
+    resetOutput();
+    byId("status").textContent = "Try again";
+    notice(error.message);
+  } finally {
+    clearInterval(watch);
+    running = false;
+    byId("inputs").disabled = false;
+    byId("transport").hidden = false;
+    byId("progress").hidden = true;
+    byId("submitLabel").textContent = "Generate";
+    update();
+  }
+};
+select([]);
+</script>
+</body>
+</html>

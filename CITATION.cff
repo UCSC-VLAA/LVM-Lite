@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the LVM-Lite paper when using this evaluation package."
+title: "LVM-Lite: Training Large Vision Models with Efficient Sequential Modeling"
+type: software
+version: 0.2.0
+license: Apache-2.0
+authors: &authors
+  - {family-names: Li, given-names: Xianhang}
+  - {family-names: Zhu, given-names: Hongru}
+  - {family-names: Ren, given-names: Sucheng}
+  - {family-names: Yang, given-names: Linjie}
+  - {family-names: Wang, given-names: Peng}
+  - {family-names: Wang, given-names: Heng}
+  - {family-names: Shen, given-names: Xiaohui}
+  - {family-names: Liu, given-names: Qing}
+  - {family-names: Xie, given-names: Cihang}
+preferred-citation:
+  type: conference-paper
+  title: "LVM-Lite: Training Large Vision Models with Efficient Sequential Modeling"
+  authors: *authors
+  collection-title: "IEEE/CVF Winter Conference on Applications of Computer Vision"
+  year: 2026
+  url: "https://openreview.net/pdf?id=J05un5MCT0"

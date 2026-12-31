@@ -1,0 +1,62 @@
+{
+  "llm": {
+    "repo": "Xianhang/ablation_lvm1B_from800e_ft_300e_correct",
+    "revision": "df5bd42bf488e6188637b7ed7bee37ca137f3413",
+    "sha256": "4dd711af7b7015e7e39452ce76595b7b4ae5fce2c9acb7ccedd73bcedad2a43c",
+    "config": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "bos_token_id": 1,
+      "eos_token_id": 2,
+      "hidden_act": "silu",
+      "hidden_size": 2048,
+      "initializer_range": 0.02,
+      "intermediate_size": 5504,
+      "max_position_embeddings": 65536,
+      "max_sequence_length": 65536,
+      "model_type": "llama",
+      "num_attention_heads": 16,
+      "num_hidden_layers": 22,
+      "num_key_value_heads": 16,
+      "pad_token_id": 0,
+      "pretraining_tp": 1,
+      "rms_norm_eps": 1e-06,
+      "rope_scaling": null,
+      "tie_word_embeddings": false,
+      "torch_dtype": "float16",
+      "transformers_version": "4.31.0",
+      "use_cache": true,
+      "vocab_size": 40192
+    }
+  },
+  "vq": {
+    "repo": "Xianhang/vqgan_8192_laion_from_mused",
+    "revision": "6ad7d0a114c17dbef9823fde06bbc2f71e1e972f",
+    "sha256": "491e0dad28a597f4346b6e4a9307362b3a6742aa23e1ab74315db983f71488e5",
+    "config": {
+      "_class_name": "VQGANModel",
+      "_name_or_path": "amused/vqgan-f16-8192-laion",
+      "_version": "0.0.1",
+      "attn_resolutions": [],
+      "channel_mult": [
+        1,
+        2,
+        2,
+        4,
+        6
+      ],
+      "commitment_cost": 0.25,
+      "dropout": 0.0,
+      "hidden_channels": 128,
+      "no_attn_mid_block": true,
+      "num_channels": 3,
+      "num_embeddings": 8192,
+      "num_res_blocks": 2,
+      "quantized_embed_dim": 64,
+      "resample_with_conv": true,
+      "resolution": 256,
+      "z_channels": 64
+    }
+  }
+}

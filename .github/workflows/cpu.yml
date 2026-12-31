@@ -1,0 +1,36 @@
+name: CPU release checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build and install the CPU wheel
+        run: |
+          bash -n run.sh
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchvision==0.23.0
+          python -m pip wheel --no-deps . -w dist
+          wheel=$(realpath dist/*.whl)
+          python -m pip install "$wheel[demo,metrics,test]"
+      - name: Check installed package outside the source tree
+        working-directory: ${{ runner.temp }}
+        run: |
+          lvm-lite --help
+          lvm-lite demo --help
+          python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
